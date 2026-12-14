@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONPoli Bingo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #fff;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  main { width: min(100%, 1100px); margin: 0 auto; }
+  h1 {
+    margin: 0 0 18px;
+    text-align: center;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -2px;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 16px;
+  }
+  button {
+    padding: 9px 14px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { background: #eee; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 2px solid #111;
+    border-left: 2px solid #111;
+  }
+  .cell {
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    padding: clamp(5px, 1.4vw, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-right: 2px solid #111;
+    border-bottom: 2px solid #111;
+    font-size: clamp(.72rem, 1.8vw, 1.25rem);
+    line-height: 1.12;
+    font-weight: 700;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+  }
+  .cell.marked { background: #ddd; }
+  .cell.center {
+    background: #111;
+    color: #fff;
+    font-size: clamp(1rem, 2.5vw, 1.7rem);
+    cursor: default;
+  }
+  .hint { text-align: center; font-size: .85rem; margin: 12px 0 0; }
+  @media (max-width: 520px) {
+    body { padding: 10px; }
+    .cell { aspect-ratio: .9 / 1; font-size: clamp(.58rem, 2.5vw, .85rem); padding: 3px; }
+    .actions { gap: 5px; }
+    button { padding: 8px 9px; font-size: .75rem; }
+  }
+  @media print {
+    body { padding: 0; }
+    .actions, .hint { display: none; }
+    main { width: 100%; }
+    .cell { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>ONPoli Bingo</h1>
+  <div class="actions">
+    <button id="new-card" type="button">New Card</button>
+    <button id="clear" type="button">Clear</button>
+    <button id="print" type="button">Print</button>
+  </div>
+  <section class="board" id="board" aria-label="ONPoli Bingo card"></section>
+</main>
+<script>
+const squares = [
+  "Hamilton", "Bike Lanes", "Housing Policy", "Sci-Fi", "Civility",
+  "Some Sugar Off The Top", "T-Shirt", "Guest Interview", "Northern Ontario",
+  "Sheldon", "Hockey", "Tycats", "Auto Manufacturing", "Doug Ford",
+  "United States", "Hydro Rebate", "Budget", "Municipal Council",
+  "History fact, pre-1900", "Mailbag", "Economy", "Your Column, My Column",
+  "TTC", "Bye-Bye"
+];
+const board = document.getElementById("board");
+let layout = [];
+let marked = new Set();
+
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function render() {
+  board.innerHTML = "";
+  layout.forEach((label, index) => {
+    const cell = document.createElement("div");
+    cell.className = "cell" +
+      (index === 12 ? " center" : "") +
+      (marked.has(label) ? " marked" : "");
+    cell.textContent = label;
+    if (index !== 12) {
+      cell.tabIndex = 0;
+      cell.setAttribute("role", "button");
+      const toggle = () => {
+        marked.has(label) ? marked.delete(label) : marked.add(label);
+        cell.classList.toggle("marked", marked.has(label));
+      };
+      cell.addEventListener("click", toggle);
+      cell.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle();
+        }
+      });
+    }
+    board.appendChild(cell);
+  });
+}
+function newCard() {
+  const shuffled = shuffle(squares);
+  layout = [...shuffled.slice(0, 12), "Bill Davis", ...shuffled.slice(12)];
+  marked.clear();
+  render();
+}
+document.getElementById("new-card").addEventListener("click", newCard);
+document.getElementById("clear").addEventListener("click", () => {
+  marked.clear();
+  render();
+});
+document.getElementById("print").addEventListener("click", () => window.print());
+newCard();
+</script>
+</body>
+</html>
